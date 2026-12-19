@@ -89,11 +89,23 @@ git lfs pull
 
 ### Добавление проекта
 
-1. Создайте `projects/processed/<name>/` с подпапками `cad/`, `exports/`, `stl/`, `gcode/`.
+1. Создайте `projects/processed/<name>/` с подпапками `cad/`, `exports/`, `stl/`, `gcode/` (или автоматически скриптом ниже).
 2. Создайте `README.md` по шаблону `docs/templates/project-README.md` и заполните обязательные поля.
 3. Положите `.FCStd` в `cad/`, при необходимости STEP/PDF — в `exports/`.
 4. STL и G-code не коммитятся. Исключение — эталонная печать: тогда файлы добавляются через Git LFS и помечаются тегом.
 5. Закоммитьте изменение в Conventional Commits-стиле.
+
+Скелет проекта (папки, `.gitkeep`, `README.md`) создаётся скриптом без участия AI-агента:
+
+```bash
+# предпросмотр
+python3 .opencode/skills/new_project/scripts/new_project.py my_project --dry-run
+
+# создать проект
+python3 .opencode/skills/new_project/scripts/new_project.py my_project
+```
+
+Скрипт проверяет имя (`snake_case`, без запрещённых слов), не перезаписывает существующий проект и берёт шаблон из `docs/templates/project-README.md`. Нужен только `python3`.
 
 ### Добавление скачанной модели
 
@@ -143,3 +155,4 @@ git lfs pull
 - `docs/workflow.md` — сквозной процесс CAD → печать.
 - `docs/templates/` — шаблоны README для проектов и скачанных моделей.
 - `printer-configs/<printer>/README.md` — особенности конкретного принтера.
+- `.opencode/skills/new_project/` — навык и скрипт создания скелета нового проекта в `projects/processed/` (работает автономно: `python3 .opencode/skills/new_project/scripts/new_project.py <name>`).

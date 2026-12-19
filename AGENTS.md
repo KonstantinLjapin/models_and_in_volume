@@ -53,10 +53,14 @@
 │       │   └── scripts/
 │       │       ├── reorganize.py
 │       │       └── mapping.json
-│       └── cleanup_tmp/
+│       ├── cleanup_tmp/
+│       │   ├── SKILL.md
+│       │   └── scripts/
+│       │       └── cleanup_tmp.py
+│       └── new_project/
 │           ├── SKILL.md
 │           └── scripts/
-│               └── cleanup_tmp.py
+│               └── new_project.py
 ├── .gitattributes
 ├── .gitignore
 ├── README.md                     # описание репозитория для людей
@@ -160,6 +164,20 @@ python3 .opencode/skills/cleanup_tmp/scripts/cleanup_tmp.py --apply --prune-empt
 
 Файл считается импортированным, если его SHA-256 совпадает с файлом в `projects/`. Файлы без совпадения (`.FCBak`, `*.py`, `*.sys`, `*.bgcode`, неопознанные) остаются в `tmp/` и выводятся в отчёте. `projects/` и `tmp/remote/` после импорта очищаются от staging. Настройки принтера/слайсера из `tmp/*/settings/` переносятся в `printer-configs/<printer_name>/`; их дубликаты в `tmp/` удаляются тем же скриптом с `--dst printer-configs`.
 
+## 8.3. Навык `new_project`
+
+Для создания скелета нового проекта в `projects/processed/<name>/` используется навык `.opencode/skills/new_project/`:
+
+```bash
+# создать проект
+python3 .opencode/skills/new_project/scripts/new_project.py 45_degrise_lamp_holder_on_wall
+
+# предпросмотр
+python3 .opencode/skills/new_project/scripts/new_project.py my_project --dry-run
+```
+
+Скрипт создаёт `cad/`, `exports/`, `stl/`, `gcode/`, `.gitkeep` в пустых каталогах и `README.md` из `docs/templates/project-README.md`; проверяет имя (`snake_case`, без запрещённых слов) и отказывается перезаписывать существующий проект.
+
 ## 9. Что агент делает при добавлении проекта
 
 1. Создать `projects/processed/<name>/` по шаблону §2.
@@ -208,4 +226,5 @@ git lfs ls-files
 - `docs/templates/` — шаблоны README.
 - `.opencode/skills/reorganize_raw/` — навык и скрипт реорганизации сырых папок из `tmp/`.
 - `.opencode/skills/cleanup_tmp/` — навык безопасной очистки `tmp/` от уже импортированных файлов.
+- `.opencode/skills/new_project/` — навык создания скелета нового проекта в `projects/processed/`.
 - `printer-configs/<printer>/README.md` — особенности конкретного принтера.
