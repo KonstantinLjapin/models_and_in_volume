@@ -48,11 +48,15 @@
 │   └── upload-octoprint.sh
 ├── .opencode/
 │   └── skills/
-│       └── reorganize_raw/
+│       ├── reorganize_raw/
+│       │   ├── SKILL.md
+│       │   └── scripts/
+│       │       ├── reorganize.py
+│       │       └── mapping.json
+│       └── cleanup_tmp/
 │           ├── SKILL.md
 │           └── scripts/
-│               ├── reorganize.py
-│               └── mapping.json
+│               └── cleanup_tmp.py
 ├── .gitattributes
 ├── .gitignore
 ├── README.md                     # описание репозитория для людей
@@ -142,6 +146,20 @@ python3 .opencode/skills/reorganize_raw/scripts/reorganize.py --replace
 
 Скрипт раскладывает проекты в `projects/processed/<name>/`. Перед `--replace` проверить `git status`: затрагиваемые папки проектов удаляются и создаются заново. `projects/downloaded/` не затрагивается. Неизвестные папки получают имя транслитерацией в `snake_case`, если для них нет записи в `mapping.json` или в существующем `README.md`.
 
+## 8.2. Навык `cleanup_tmp`
+
+После импорта уже скопированные из `tmp/` файлы удаляются навыком `.opencode/skills/cleanup_tmp/`:
+
+```bash
+# предпросмотр (ничего не удаляет)
+python3 .opencode/skills/cleanup_tmp/scripts/cleanup_tmp.py --dry-run
+
+# удалить импортированное и пустые каталоги
+python3 .opencode/skills/cleanup_tmp/scripts/cleanup_tmp.py --apply --prune-empty
+```
+
+Файл считается импортированным, если его SHA-256 совпадает с файлом в `projects/`. Файлы без совпадения (`.FCBak`, `*.py`, `*.sys`, `*.bgcode`, неопознанные) остаются в `tmp/` и выводятся в отчёте. `projects/` и `tmp/remote/` после импорта очищаются от staging. Настройки принтера/слайсера из `tmp/*/settings/` переносятся в `printer-configs/<printer_name>/`; их дубликаты в `tmp/` удаляются тем же скриптом с `--dst printer-configs`.
+
 ## 9. Что агент делает при добавлении проекта
 
 1. Создать `projects/processed/<name>/` по шаблону §2.
@@ -189,4 +207,5 @@ git lfs ls-files
 - `docs/workflow.md` — сквозной процесс CAD → печать.
 - `docs/templates/` — шаблоны README.
 - `.opencode/skills/reorganize_raw/` — навык и скрипт реорганизации сырых папок из `tmp/`.
+- `.opencode/skills/cleanup_tmp/` — навык безопасной очистки `tmp/` от уже импортированных файлов.
 - `printer-configs/<printer>/README.md` — особенности конкретного принтера.
