@@ -54,6 +54,9 @@ cd models_and_in_volume
 # обязательная инициализация Git LFS для бинарных CAD-файлов
 git lfs install
 git lfs pull
+
+# проверка, что LFS установлен и файлы скачаны
+./scripts/check-lfs.sh
 ```
 
 ## Основные правила
