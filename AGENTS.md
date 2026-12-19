@@ -42,8 +42,19 @@
 ├── docs/
 │   ├── naming-conventions.md
 │   └── workflow.md
+├── scripts/
+│   ├── sync-gcode.sh
+│   └── upload-octoprint.sh
+├── .opencode/
+│   └── skills/
+│       └── reorganize_raw/
+│           ├── SKILL.md
+│           └── scripts/
+│               ├── reorganize.py
+│               └── mapping.json
 ├── .gitattributes
 ├── .gitignore
+├── README.md                     # описание репозитория для людей
 └── AGENTS.md
 ```
 
@@ -70,7 +81,7 @@
 
 ## 5. Git-правила
 
-- **Ветки**: `main` — стабильное состояние; `exp/<topic>` — эксперименты; `fix/<topic>` — исправления.
+- **Ветки**: `master` — стабильное состояние; `exp/<topic>` — эксперименты; `fix/<topic>` — исправления.
 - **Коммиты**: Conventional Commits. Типы: `feat`, `fix`, `docs`, `chore`, `exp`.
   - Пример: `feat(bracket_v2): add mounting holes`
   - Пример: `chore(slicer): update ender3 PLA 0.2mm profile`
@@ -112,6 +123,24 @@
 6. Сделать первый коммит: `chore: initialize repository structure`.
 7. **Не** добавлять реальные модели, STL, G-code и конфиги принтера — только скелет.
 
+## 8.1. Навык `reorganize_raw`
+
+Для импорта и повторного импорта «сырых» папок из `tmp/` (по умолчанию `tmp/remote/`) используется навык `.opencode/skills/reorganize_raw/`:
+
+- `SKILL.md` — инструкция для агента;
+- `scripts/reorganize.py` — универсальный скрипт раскладки по расширениям (`cad/`, `exports/`, `stl/`, `gcode/`), генерации `README.md` и `.gitkeep`;
+- `scripts/mapping.json` — соответствие исходных имён папок именам проектов.
+
+```bash
+# предпросмотр
+python3 .opencode/skills/reorganize_raw/scripts/reorganize.py --dry-run
+
+# полная замена содержимого проектов данными из tmp/remote
+python3 .opencode/skills/reorganize_raw/scripts/reorganize.py --replace
+```
+
+Перед `--replace` проверить `git status`: затрагиваемые папки проектов удаляются и создаются заново. `projects/downloaded/` не затрагивается. Неизвестные папки получают имя транслитерацией в `snake_case`, если для них нет записи в `mapping.json` или в существующем `README.md`.
+
 ## 9. Что агент делает при добавлении проекта
 
 1. Создать `projects/<name>/` по шаблону §2.
@@ -134,6 +163,7 @@
 - Не переименовывать проекты и файлы без обновления ссылок в README и тегов.
 - Не удалять `deprecated`-проекты — только помечать статусом в README.
 - Не добавлять секреты (токены OctoPrint, пароли Wi-Fi) в репозиторий — только через переменные окружения или `.env` (в `.gitignore`).
+- Отвечать пользователю в чате на русском языке.
 
 ## 12. Полезные команды
 
@@ -153,7 +183,9 @@ git lfs ls-files
 
 ## 13. Ссылки
 
+- `README.md` — описание репозитория, структуры и правил для людей.
 - `docs/naming-conventions.md` — правила именования.
 - `docs/workflow.md` — сквозной процесс CAD → печать.
 - `docs/templates/` — шаблоны README.
+- `.opencode/skills/reorganize_raw/` — навык и скрипт реорганизации сырых папок из `tmp/`.
 - `printer-configs/<printer>/README.md` — особенности конкретного принтера.
