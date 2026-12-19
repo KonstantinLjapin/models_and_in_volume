@@ -1,0 +1,24 @@
+# FreeCAD temporary files
+*.FCBak
+*.FCStd1
+
+# Cura backups
+*.bak
+*.curabackup
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+
+# Raw downloads / scratch space
+tmp/
+
+# Generated artifacts (STL / G-code are reproducible from CAD + profiles)
+projects/*/stl/*
+projects/*/gcode/*
+
+# Secrets
+.env
