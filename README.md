@@ -8,13 +8,14 @@
 
 ```
 .
-├── projects/                 # пользовательские проекты
-│   ├── <project_name>/       # один проект = одна папка
-│   │   ├── cad/              # исходники FreeCAD (.FCStd)
-│   │   ├── exports/          # STEP, DXF, PDF (производные CAD)
-│   │   ├── stl/              # экспорт под печать (генерируется, не коммитится)
-│   │   ├── gcode/            # результат слайсинга (генерируется, не коммитится)
-│   │   └── README.md         # назначение, версия, материал, принтер, статус
+├── projects/
+│   ├── processed/            # обработанные проекты
+│   │   └── <project_name>/   # один проект = одна папка
+│   │       ├── cad/          # исходники FreeCAD (.FCStd)
+│   │       ├── exports/      # STEP, DXF, PDF (производные CAD)
+│   │       ├── stl/          # экспорт под печать (генерируется, не коммитится)
+│   │       ├── gcode/        # результат слайсинга (генерируется, не коммитится)
+│   │       └── README.md     # назначение, версия, материал, принтер, статус
 │   └── downloaded/           # скачанные модели с агрегаторов
 │       └── <thing_id>/
 │           ├── source/       # оригинальные файлы
@@ -85,7 +86,7 @@ git lfs pull
 
 ### Добавление проекта
 
-1. Создайте `projects/<name>/` с подпапками `cad/`, `exports/`, `stl/`, `gcode/`.
+1. Создайте `projects/processed/<name>/` с подпапками `cad/`, `exports/`, `stl/`, `gcode/`.
 2. Создайте `README.md` по шаблону `docs/templates/project-README.md` и заполните обязательные поля.
 3. Положите `.FCStd` в `cad/`, при необходимости STEP/PDF — в `exports/`.
 4. STL и G-code не коммитятся. Исключение — эталонная печать: тогда файлы добавляются через Git LFS и помечаются тегом.
@@ -110,10 +111,10 @@ git lfs pull
 
 Полное описание — в `docs/workflow.md`:
 
-1. **CAD** — моделирование в FreeCAD, исходник в `projects/<name>/cad/`.
-2. **Export** — при необходимости STEP/DXF/PDF в `projects/<name>/exports/`.
-3. **STL** — экспорт в `projects/<name>/stl/`.
-4. **Cura** — слайсинг профилем из `slicer/cura/profiles/`, результат в `projects/<name>/gcode/`.
+1. **CAD** — моделирование в FreeCAD, исходник в `projects/processed/<name>/cad/`.
+2. **Export** — при необходимости STEP/DXF/PDF в `projects/processed/<name>/exports/`.
+3. **STL** — экспорт в `projects/processed/<name>/stl/`.
+4. **Cura** — слайсинг профилем из `slicer/cura/profiles/`, результат в `projects/processed/<name>/gcode/`.
 5. **Sync** — отправка G-code на принтер:
    ```bash
    ./scripts/sync-gcode.sh <gcode_file> <printer_name>   # Klipper/Moonraker

@@ -2,8 +2,8 @@
 """Reorganize raw 3D-print files into the project archive layout.
 
 Reads a raw source tree (one folder per project, files mixed together),
-routes files by extension into cad/, exports/, stl/ and gcode/, and creates
-a project README from the template.
+routes files by extension into projects/processed/<name>/{cad,exports,stl,gcode}
+and creates a project README from the template.
 
 Defaults are resolved relative to the repository root, so the script works
 from anywhere inside the repo and from inside the skill directory.
@@ -36,6 +36,8 @@ ROUTES = {
 
 SKIP_EXT = {".fcbak", ".fcstd1", ".tmp", ".bak"}
 IGNORE_DIRS = {".git", "__pycache__"}
+PROCESSED_DIR = "processed"
+DOWNLOADED_DIR = "downloaded"
 
 TRANSLIT = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e",
@@ -102,13 +104,13 @@ def load_json_map(path: Path) -> dict[str, str]:
     return {str(k): str(v) for k, v in data.items()}
 
 
-def infer_mapping_from_projects(dst: Path) -> dict[str, str]:
+def infer_mapping_from_projects(processed: Path) -> dict[str, str]:
     inferred: dict[str, str] = {}
-    if not dst.is_dir():
+    if not processed.is_dir():
         return inferred
-    for entry in sorted(dst.iterdir()):
+    for entry in sorted(processed.iterdir()):
         readme = entry / "README.md"
-        if not entry.is_dir() or entry.name == "downloaded" or not readme.is_file():
+        if not entry.is_dir() or not readme.is_file():
             continue
         try:
             text = readme.read_text(encoding="utf-8")
@@ -144,12 +146,12 @@ def main() -> int:
     script_dir = Path(__file__).resolve().parent
 
     parser = argparse.ArgumentParser(
-        description="Reorganize raw project folders into projects/ layout.",
+        description="Reorganize raw project folders into projects/processed/ layout.",
     )
     parser.add_argument("--src", type=Path, default=repo_root / "tmp" / "remote",
                         help="raw source directory (default: <repo>/tmp/remote)")
     parser.add_argument("--dst", type=Path, default=repo_root / "projects",
-                        help="destination projects directory (default: <repo>/projects)")
+                        help="projects root; results go to <dst>/processed/<name> (default: <repo>/projects)")
     parser.add_argument("--map", dest="map_file", type=Path, default=None,
                         help="JSON file with {source_folder: project_name} mapping")
     parser.add_argument("--replace", action="store_true",
@@ -160,6 +162,7 @@ def main() -> int:
 
     src = args.src.resolve()
     dst = args.dst.resolve()
+    processed = dst / PROCESSED_DIR
 
     if not src.is_dir():
         sys.exit(f"source not found: {src}")
@@ -167,7 +170,7 @@ def main() -> int:
     mapping = load_json_map(script_dir / "mapping.json")
     if args.map_file:
         mapping.update(load_json_map(args.map_file.resolve()))
-    for original, name in infer_mapping_from_projects(dst).items():
+    for original, name in infer_mapping_from_projects(processed).items():
         mapping.setdefault(original, name)
 
     project_dirs = sorted(
@@ -181,7 +184,7 @@ def main() -> int:
     skipped: list[Path] = []
     for src_dir in project_dirs:
         name = mapping.get(src_dir.name) or slugify(src_dir.name)
-        dst_dir = dst / name
+        dst_dir = processed / name
 
         if args.replace and dst_dir.exists():
             if args.dry_run:
@@ -208,6 +211,11 @@ def main() -> int:
             total += 1
 
         if not args.dry_run:
+            processed.mkdir(parents=True, exist_ok=True)
+            downloaded = dst / DOWNLOADED_DIR
+            if not downloaded.exists():
+                downloaded.mkdir(parents=True, exist_ok=True)
+                (downloaded / ".gitkeep").touch()
             for sub in ("cad", "exports", "stl", "gcode"):
                 (dst_dir / sub).mkdir(parents=True, exist_ok=True)
             for sub in ("cad", "exports"):

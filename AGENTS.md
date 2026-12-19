@@ -17,12 +17,13 @@
 ```
 3d-print-archive/
 ├── projects/
-│   ├── <project_name>/
-│   │   ├── cad/                 # .FCStd (исходники FreeCAD)
-│   │   ├── exports/             # STEP, DXF, PDF (производные CAD)
-│   │   ├── stl/                 # экспорт под печать (генерируется)
-│   │   ├── gcode/               # результат слайсинга (генерируется)
-│   │   └── README.md            # назначение, версия, заметки
+│   ├── processed/
+│   │   └── <project_name>/
+│   │       ├── cad/             # .FCStd (исходники FreeCAD)
+│   │       ├── exports/         # STEP, DXF, PDF (производные CAD)
+│   │       ├── stl/             # экспорт под печать (генерируется)
+│   │       ├── gcode/           # результат слайсинга (генерируется)
+│   │       └── README.md        # назначение, версия, заметки
 │   └── downloaded/
 │       └── <thing_id>/
 │           ├── source/          # оригинальные файлы с агрегатора
@@ -74,7 +75,7 @@
 
 ## 4. Обязательные README
 
-- **`projects/<name>/README.md`** — поля: `Назначение`, `Версия`, `Материал`, `Принтер`, `Профиль слайсера`, `Статус` (`draft` / `stable` / `deprecated`), `Заметки`.
+- **`projects/processed/<name>/README.md`** — поля: `Назначение`, `Версия`, `Материал`, `Принтер`, `Профиль слайсера`, `Статус` (`draft` / `stable` / `deprecated`), `Заметки`.
 - **`projects/downloaded/<id>/README.md`** — поля: `Источник (URL)`, `Автор`, `Лицензия`, `Дата скачивания`, `Что изменено`.
 
 Агент при добавлении проекта/модели **создаёт README по шаблону** из `docs/`.
@@ -139,11 +140,11 @@ python3 .opencode/skills/reorganize_raw/scripts/reorganize.py --dry-run
 python3 .opencode/skills/reorganize_raw/scripts/reorganize.py --replace
 ```
 
-Перед `--replace` проверить `git status`: затрагиваемые папки проектов удаляются и создаются заново. `projects/downloaded/` не затрагивается. Неизвестные папки получают имя транслитерацией в `snake_case`, если для них нет записи в `mapping.json` или в существующем `README.md`.
+Скрипт раскладывает проекты в `projects/processed/<name>/`. Перед `--replace` проверить `git status`: затрагиваемые папки проектов удаляются и создаются заново. `projects/downloaded/` не затрагивается. Неизвестные папки получают имя транслитерацией в `snake_case`, если для них нет записи в `mapping.json` или в существующем `README.md`.
 
 ## 9. Что агент делает при добавлении проекта
 
-1. Создать `projects/<name>/` по шаблону §2.
+1. Создать `projects/processed/<name>/` по шаблону §2.
 2. Создать `README.md` из шаблона, заполнить обязательные поля.
 3. Поместить `.FCStd` в `cad/`, при необходимости — STEP/PDF в `exports/`.
 4. STL и G-code — только если пользователь явно просит зафиксировать эталонную печать (тогда — в LFS + тег).
@@ -175,10 +176,10 @@ git lfs install && git lfs pull
 git lfs ls-files
 
 # синхронизация G-code на принтер (пример)
-./scripts/sync-gcode.sh projects/bracket_v2/gcode/bracket_v2_PLA_0.2mm.gcode ender3
+./scripts/sync-gcode.sh projects/processed/bracket_v2/gcode/bracket_v2_PLA_0.2mm.gcode ender3
 
 # загрузка в OctoPrint
-./scripts/upload-octoprint.sh projects/bracket_v2/gcode/bracket_v2_PLA_0.2mm.gcode
+./scripts/upload-octoprint.sh projects/processed/bracket_v2/gcode/bracket_v2_PLA_0.2mm.gcode
 ```
 
 ## 13. Ссылки

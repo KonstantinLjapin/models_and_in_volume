@@ -17,8 +17,8 @@ Thumbs.db
 tmp/
 
 # Generated artifacts (STL / G-code are reproducible from CAD + profiles)
-projects/*/stl/*
-projects/*/gcode/*
+projects/processed/*/stl/*
+projects/processed/*/gcode/*
 
 # Secrets
 .env
